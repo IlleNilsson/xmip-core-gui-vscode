@@ -87,7 +87,12 @@ declaration refuses — an unknown setting, one for the other side, a wrong
 kind, a required one missing — comes back as the runtime's diagnostics.
 `xmip/technologies` `{ technology? }` answers the catalogue, or one
 technology's declaration, for the Location form the next slice draws
-(`.src/settings.rs`).
+(`.src/settings.rs`). The runtime's library carries each technology's
+declaration though no node in the server's process loaded it: every one
+xmip-core-declaration gathers, every transport, so a file Send Location is
+offered `name`, an `aws-s3://` Location `access_key_id` and an
+`opc.tcp://` Receive Location `node` (ADR-0064, amendment 2026-11-26; open
+problem 48).
 
 ## Editing cluster.xmip
 

@@ -625,4 +625,33 @@ mod tests {
         );
         assert_eq!(suggested, ["partner"]);
     }
+
+    #[test]
+    fn a_locations_transport_settings_are_suggested_though_no_node_loaded_its_technology() {
+        let Some((runtime, text, first)) = cluster() else {
+            return;
+        };
+        for (locations, address, offered) in [
+            (
+                "send_locations",
+                "aws-s3://s3.eu-north-1.amazonaws.com",
+                "access_key_id",
+            ),
+            ("send_locations", "/out", "name"),
+            ("receive_locations", "opc.tcp://plant:4840/orders", "node"),
+        ] {
+            let located = format!(
+                "{text}\n[[nodes.{first}.{locations}]]\nname = \"at\"\n\
+                 address = \"{address}\"\n[nodes.{first}.{locations}.settings]\n"
+            );
+            let suggested = labels(
+                &ask(&runtime, &located, COMPLETION, located.len(), &json!({})),
+                "label",
+            );
+            assert!(
+                suggested.contains(&offered.to_string()),
+                "{address}: {suggested:?}"
+            );
+        }
+    }
 }
