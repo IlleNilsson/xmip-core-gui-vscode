@@ -288,8 +288,8 @@ it in the same build directory, found above the test program by the
 estate's one rule, `file::built` (`.src/built.rs`) — validate `../samples/cluster.xmip` (the cluster the
 desktop GUI edits and starts a node of, read from the repository beside this
 one, never copied), ask every editing request of the test cluster's
-`cluster.xmip` (the estate's `test/cluster.xmip`, or the file `XMIP_TEST_CLUSTER`
-names, its nodes' names read from it through the runtime, never written)
+file (the Reference Environment, read by `configure::fixture::test_cluster`,
+its nodes' names read from it through the runtime, never written)
 with an Xmip Application added to it — suggestions, definition,
 references, hover, the outline, rename, code actions, each command and
 each quick fix — and ask the designer's exports for the views, a filter's round trip
