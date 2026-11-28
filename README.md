@@ -163,9 +163,13 @@ is never edited (ADR-0031, amendment 2026-10-05). The Operation Desktop's
 Configure page edits the same file through the same section 10 exports, and
 slices and ships it on save (`../README.md`). That file opens
 in the **Xmip cluster designer**, a custom editor over the same text:
-**Open With...** on `cluster.xmip`, or the command **Xmip: Open in the cluster
+**Open With...** on any `.xmip` file, the designer offered by the extension,
+never by the file's name, or the command **Xmip: Open in the cluster
 designer**. The text editor and the designer are two views of one document,
-and a change in either shows in the other.
+and a change in either shows in the other. Its title shows the cluster by
+the short name the file declares, `[service] short_name`, with its tooltip,
+the file as the workspace names it among it, both the runtime's words
+(`xmip_cluster_said_v1`; ADR-0028, amendment 2026-11-28).
 
 The designer is one view per artifact kind, navigated by kind and then
 entry: Cluster, Node, Party, Module, Receive Port, Receive Location, Send

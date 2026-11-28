@@ -75,7 +75,9 @@ export class ClusterDesigner implements vscode.CustomTextEditorProvider {
 
   /** The cluster's file, view by view, as the server answers it. */
   private async views(document: vscode.TextDocument, webview: vscode.Webview): Promise<void> {
-    await this.ask(webview, "xmip/views", request(document), "views");
+    // The file as the editor names it, for the cluster's tooltip.
+    const file = vscode.workspace.asRelativePath(document.uri, false);
+    await this.ask(webview, "xmip/views", { ...request(document), file }, "views");
   }
 
   /** An edit the webview asked for, made to the text as the server says. */

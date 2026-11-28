@@ -4,9 +4,12 @@
 //!
 //! Four custom requests, each one of `xmip_operate.h` section 10's exports:
 //!
-//! - `xmip/views` `{ text }` — the cluster's file as one view per artifact
-//!   kind, each Xmip Application's routes given their places on the canvas,
-//!   and each entry what may be set on it, as the runtime offers it;
+//! - `xmip/views` `{ text, file }` — the cluster's file as one view per
+//!   artifact kind, each Xmip Application's routes given their places on the
+//!   canvas, each entry what may be set on it, as the runtime offers it, and
+//!   `named`, the cluster as every surface shows it and its tooltip, `file`
+//!   being the file as the editor names it (`xmip_cluster_said_v1`; ADR-0028,
+//!   amendment 2026-11-28);
 //! - `xmip/filterStructure` `{ filter }` — a filter's text as rows and groups;
 //! - `xmip/filterText` `{ structure }` — rows and groups as the filter's text;
 //! - `xmip/edit` `{ text, edit }` — an edit to the file, answered as the one
@@ -24,6 +27,7 @@ use abi::operate::design::{
     CLUSTER_EDIT_ENTRYPOINT, CLUSTER_VIEWS_ENTRYPOINT, FILTER_STRUCTURE_ENTRYPOINT,
     FILTER_TEXT_ENTRYPOINT,
 };
+use abi::operate::words::CLUSTER_SAID_ENTRYPOINT;
 use serde_json::{Value, json};
 
 use crate::runtime::Runtime;
@@ -72,8 +76,19 @@ pub fn answer(
     match method {
         VIEWS => {
             let text = document.ok_or_else(|| needed("a text or an open uri"))?;
-            let views = ask(runtime, CLUSTER_VIEWS_ENTRYPOINT, text, "")?;
-            Ok(every_route_laid_out(parsed(&views)?))
+            let mut views = parsed(&ask(runtime, CLUSTER_VIEWS_ENTRYPOINT, text, "")?)?;
+            let cluster = json!({
+                "name": views["cluster"],
+                "short_name": views["short_name"],
+                "file": params["file"].as_str().unwrap_or_default(),
+            });
+            views["named"] = parsed(&ask(
+                runtime,
+                CLUSTER_SAID_ENTRYPOINT,
+                &cluster.to_string(),
+                "",
+            )?)?;
+            Ok(every_route_laid_out(views))
         }
         FILTER_STRUCTURE => {
             let filter = params["filter"]
@@ -293,6 +308,15 @@ mod tests {
     fn the_views_come_from_the_runtime_with_every_route_laid_out() {
         let Some(runtime) = built() else { return };
         let views = answer(&runtime, VIEWS, &json!({}), Some(ORDERS)).expect("views");
+
+        // The cluster as every surface shows it, by the runtime's rule: the
+        // file here names no cluster and declares no short name.
+        assert_eq!(views["named"]["shown"], "");
+        let named = ORDERS.replace("[service]\n", "[service]\nshort_name = \"Ab\"\n");
+        let file = json!({ "file": "c/a.xmip" });
+        let said = answer(&runtime, VIEWS, &file, Some(&named)).expect("views");
+        assert_eq!(said["named"]["shown"], "Ab");
+        assert_eq!(said["named"]["title"], "a · short name Ab · from c/a.xmip");
 
         let kinds = views["views"].as_array().expect("views").iter();
         let kinds = kinds

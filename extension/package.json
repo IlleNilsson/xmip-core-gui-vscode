@@ -62,7 +62,7 @@
         "displayName": "Xmip cluster designer",
         "selector": [
           {
-            "filenamePattern": "cluster.xmip"
+            "filenamePattern": "*.xmip"
           }
         ],
         "priority": "option"

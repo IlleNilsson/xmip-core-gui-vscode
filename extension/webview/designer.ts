@@ -47,6 +47,8 @@ interface View {
 }
 interface Views {
   cluster: string;
+  /** The cluster as every surface shows it, and its tooltip: the runtime's. */
+  named: { shown: string; title: string };
   views: View[];
 }
 
@@ -280,7 +282,8 @@ window.addEventListener("message", (event: MessageEvent<ToView>) => {
   switch (message.type) {
     case "views":
       views = message.answer;
-      title.textContent = `Xmip cluster ${views.cluster}`;
+      title.textContent = `Xmip cluster ${views.named.shown}`;
+      title.title = views.named.title;
       if (chosenEntry() === undefined) {
         entry = undefined;
       }

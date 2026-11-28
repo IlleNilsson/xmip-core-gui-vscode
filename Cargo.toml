@@ -24,8 +24,8 @@ path = ".src/main.rs"
 # the one reading the runtime uses (ADR-0064, amendment 2026-10-28); and
 # JSON-RPC 2.0, its messages and the Content-Length framing the Language
 # Server Protocol speaks it in (`net::rpc`), the one `xmip mcp` speaks too.
-net ={ package = "xmip-core-library-net", git = "https://github.com/IlleNilsson/xmip-core-library-net", branch = "main", features = ["rpc"] }
-abi = { package = "xmip-core-abi", git = "https://github.com/IlleNilsson/xmip-core-abi", branch = "main" }
+net = { workspace = true, features = ["rpc"] }
+abi = { workspace = true }
 # Loading the runtime's native library by path: the one route through the
 # C ABI, the same call the desktop GUI makes through Xmip.Abi.
 libloading = "0.9"
@@ -34,29 +34,29 @@ serde_json = "1"
 serde = { version = "1", features = ["derive"] }
 # The Work Process designer reads, edits and compiles a design through the
 # format it names, BPMN 2.0 the default (ADR-0066, amendment 2026-10-22).
-process = { package = "xmip-core-process", git = "https://github.com/IlleNilsson/xmip-core-process", branch = "main" }
-process-bpmn = { package = "xmip-core-process-bpmn", git = "https://github.com/IlleNilsson/xmip-core-process-bpmn", branch = "main" }
+process = { workspace = true }
+process-bpmn = { workspace = true }
 # What the server started, stopped, did to the runtime and failed at, recorded
 # through the one audit capability, with xmip-core's phase and severity
 # (ADR-0062).
-xaudit = { package = "xmip-core-audit", git = "https://github.com/IlleNilsson/xmip-core-audit", branch = "main" }
+xaudit = { workspace = true }
 # What the server hands its audit as it starts: the file sink, and the
 # operating system's log for when audit cannot persist, the Windows Event
 # Log or the local syslog. Each log's crate is empty off its own platform,
 # so each is a dependency of its own platform alone, in the target tables
 # below (ADR-0062, amendment 2026-11-19).
-audit-file = { package = "xmip-core-audit-file", git = "https://github.com/IlleNilsson/xmip-core-audit-file", branch = "main" }
-xcore ={ package = "xmip-core", git = "https://github.com/IlleNilsson/xmip-core", branch = "main" }
+audit-file = { workspace = true }
+xcore = { workspace = true }
 
 [target.'cfg(windows)'.dependencies]
-audit-windows-event-log = { package = "xmip-core-audit-windows-event-log", git = "https://github.com/IlleNilsson/xmip-core-audit-windows-event-log", branch = "main" }
+audit-windows-event-log = { workspace = true }
 
 [target.'cfg(unix)'.dependencies]
-audit-syslog = { package = "xmip-core-audit-syslog", git = "https://github.com/IlleNilsson/xmip-core-audit-syslog", branch = "main" }
+audit-syslog = { workspace = true }
 
 [dev-dependencies]
 # A test's own temporary folder (`file::temporary`); for the tests only.
-file = { package = "xmip-core-library-file", git = "https://github.com/IlleNilsson/xmip-core-library-file", branch = "main", features = ["test-support"] }
+file = { workspace = true, features = ["test-support"] }
 
 [lints.rust]
 # deny, not forbid. The server crosses the C ABI in exactly one file,

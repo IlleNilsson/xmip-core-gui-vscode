@@ -52,6 +52,7 @@ const stubVscode = {
       applied.push(...edit.replaced);
       return Promise.resolve(true);
     },
+    asRelativePath: (uri: { toString: () => string }) => uri.toString(),
   },
 };
 
@@ -158,6 +159,8 @@ void test("ready asks for the views of the text as it is and posts them", async 
 
   assert.equal(client.asked[0]?.method, "xmip/views");
   assert.equal(client.asked[0]?.params.text, document.getText());
+  // The file as the editor names it, for the cluster's tooltip.
+  assert.equal(client.asked[0]?.params.file, "file:///cluster/cluster.xmip");
   assert.deepEqual(posted, [{ type: "views", answer: views }]);
 });
 

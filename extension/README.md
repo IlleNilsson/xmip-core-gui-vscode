@@ -6,8 +6,10 @@ edit it. Diagnostics appear
 on open, change and save; **Xmip: Validate node configuration** prints the
 runtime's whole report to the Xmip output channel.
 
-A cluster's one `cluster.xmip` also opens in the **Xmip cluster designer**
-(**Open With...**, or **Xmip: Open in the cluster designer**): a view per
+A cluster's one file also opens in the **Xmip cluster designer**
+(**Open With...** on any `.xmip` file, or **Xmip: Open in the cluster
+designer**), titled by the short name the file declares, with a tooltip
+saying the rest: a view per
 artifact — Cluster, Node, Party, Module, Receive Port, Receive Location,
 Send Port, Send Location, Send Port Group, Prepare, Promote, Demote, Route,
 Transformation, Work Process — chosen by kind, then entry, each entry's
