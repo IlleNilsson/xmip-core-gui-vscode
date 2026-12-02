@@ -265,13 +265,14 @@ mod tests {
 
     const URI: &str = "file:///c:/cluster/cluster.xmip";
 
-    /// The test cluster, an Xmip Application added as its section and
-    /// bound, its Receive Location taken by the cluster's first node; the
-    /// runtime, and that node's name.
+    /// The test cluster, the Reference Environment (`configure::fixture`),
+    /// an Xmip Application added after its text as its section and bound,
+    /// its Receive Location taken by the cluster's first node; the runtime,
+    /// and that node's name.
     fn cluster() -> Option<(Runtime, String, String)> {
         let path = crate::built::runtime_library()?;
         let runtime = Runtime::load(&path).expect("the built runtime loads");
-        let base = crate::built::test_cluster();
+        let base = configure::fixture::test_cluster().text;
         let read = Model::read(&runtime, &base).expect("the test cluster reads");
         let first = read
             .entries()
@@ -307,9 +308,11 @@ mod tests {
             .0
     }
 
-    /// The byte `skip` bytes into the first `needle` of `text`.
+    /// The byte `skip` bytes into the last `needle` of `text`: what a test
+    /// added comes after the test cluster's own text, which may say the
+    /// same words before it.
     fn at(text: &str, needle: &str, skip: usize) -> usize {
-        text.find(needle).unwrap_or_else(|| panic!("no {needle}")) + skip
+        text.rfind(needle).unwrap_or_else(|| panic!("no {needle}")) + skip
     }
 
     fn labels(items: &Value, field: &str) -> Vec<String> {
@@ -551,10 +554,11 @@ mod tests {
         let Some((runtime, text, _)) = cluster() else {
             return;
         };
-        // A key spelled wrong on purpose: receive with the i and e swapped.
+        // A key spelled wrong on purpose, the Application's own, never the
+        // test cluster's: receive with the i and e swapped.
         let wrong = "receive_port".replacen("ei", "ie", 1);
-        let broken = text
-            .replace("receive_port = ", &format!("{wrong} = "))
+        let (before, after) = text.split_at(at(&text, "receive_port = ", 0));
+        let broken = format!("{before}{wrong}{}", &after["receive_port".len()..])
             .replace("send-port = \"Billing\"", "send-port = \"Biling\"");
         let unknown = format!("unknown field `{wrong}`, expected one of `name`, `receive_port`");
         let diagnostics = json!([
@@ -613,7 +617,7 @@ mod tests {
              address = \"a\"\n\
              [nodes.{first}.receive_locations.accept]\nparty = [\"\"]\n"
         );
-        let suggested = labels(
+        let mut suggested = labels(
             &ask(
                 &runtime,
                 &text,
@@ -623,7 +627,22 @@ mod tests {
             ),
             "label",
         );
-        assert_eq!(suggested, ["partner"]);
+        // Every Party the file declares, by name: the one added here and
+        // the test cluster's own.
+        let mut declared: Vec<String> = text
+            .split("[[parties]]")
+            .skip(1)
+            .filter_map(|party| {
+                party
+                    .lines()
+                    .find_map(|line| line.strip_prefix("name = \""))
+            })
+            .map(|name| name.trim_end_matches('"').to_string())
+            .collect();
+        assert!(declared.contains(&"partner".to_string()), "{declared:?}");
+        suggested.sort();
+        declared.sort();
+        assert_eq!(suggested, declared);
     }
 
     #[test]

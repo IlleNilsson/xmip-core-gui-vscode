@@ -201,7 +201,7 @@ void test("a compile writes the unit's crate and module entry beside the design"
   assert.deepEqual(posted, [{ type: "compiled", folder: "orders-flow" }]);
 });
 
-void test("a compile given no module name asks nothing of the server", async () => {
+void test("a compile the developer cancels asks nothing of the server", async () => {
   answeredName = undefined;
   const client = new ScriptedClient({});
   await designer(client);
@@ -210,6 +210,22 @@ void test("a compile given no module name asks nothing of the server", async () 
   await settled();
 
   assert.equal(client.asked.length, 0);
+});
+
+void test("a blank module name is the server's to refuse, and its refusal is posted", async () => {
+  posted.length = 0;
+  written.length = 0;
+  answeredName = "  ";
+  const refusal = new Error("a Work Process unit needs a module name");
+  const client = new ScriptedClient({ "xmip/processCompile": refusal });
+  await designer(client);
+
+  received?.({ type: "compile" });
+  await settled();
+
+  assert.equal(client.asked[0]?.params.module, "  ");
+  assert.deepEqual(posted, [{ type: "refused", reason: refusal.message }]);
+  assert.deepEqual(written, []);
 });
 
 void test("a refused compile is posted and nothing is written", async () => {

@@ -316,7 +316,10 @@ mod tests {
         let file = json!({ "file": "c/a.xmip" });
         let said = answer(&runtime, VIEWS, &file, Some(&named)).expect("views");
         assert_eq!(said["named"]["shown"], "Ab");
-        assert_eq!(said["named"]["title"], "a · short name Ab · from c/a.xmip");
+        // A file declaring a short name and no cluster_name names its
+        // cluster by it (`configure::cluster::cluster_name`), so the
+        // tooltip says it once, as the cluster's (`ClusterNamed::title`).
+        assert_eq!(said["named"]["title"], "a · cluster Ab · from c/a.xmip");
 
         let kinds = views["views"].as_array().expect("views").iter();
         let kinds = kinds

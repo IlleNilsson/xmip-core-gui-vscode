@@ -107,14 +107,16 @@ export class ProcessDesigner implements vscode.CustomTextEditorProvider {
   /**
    * The design compiled into its Work Process unit, written beside it in a
    * folder of the module's name: the crate's Cargo.toml and src/lib.rs, and
-   * module.toml, the [[modules]] entry for cluster.xmip.
+   * module.toml, the [[modules]] entry for cluster.xmip. The name is asked
+   * of the server as typed: a blank one, or one cargo refuses, is refused
+   * there, in words, and posted like any refusal.
    */
   private async compile(document: vscode.TextDocument, webview: vscode.Webview): Promise<void> {
     const module = await vscode.window.showInputBox({
       prompt: "The Work Process unit's module name",
       placeHolder: "orders-flow",
     });
-    if (module === undefined || module.trim() === "") {
+    if (module === undefined) {
       return;
     }
     const design = document.uri.path.split("/").pop() ?? "design.bpmn";

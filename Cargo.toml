@@ -57,6 +57,9 @@ audit-syslog = { workspace = true }
 [dev-dependencies]
 # A test's own temporary folder (`file::temporary`); for the tests only.
 file = { workspace = true, features = ["test-support"] }
+# The test cluster, the Reference Environment, the one place a test takes a
+# cluster from (`configure::fixture`; ADR-0028, amendment 2026-11-28).
+configure = { workspace = true, features = ["test-support"] }
 
 [lints.rust]
 # deny, not forbid. The server crosses the C ABI in exactly one file,

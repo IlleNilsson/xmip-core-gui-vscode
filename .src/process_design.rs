@@ -60,14 +60,14 @@ const fn first_version() -> (u32, u32, u32) {
 /// ([`process::generate`]).
 ///
 /// # Errors
-/// The JSON is not a compile's, no format of its name is carried, or the
-/// design does not compile — every refusal said, each by its element.
+/// The JSON is not a compile's, no format of its name is carried, the
+/// design does not compile — every refusal said, each by its element — or
+/// the module's name makes a crate cargo refuses, said in its words
+/// ([`process::generate::refusal`], the one check of a name, which the
+/// extension relies on).
 pub fn compile(design: &str, asked: &str) -> Result<String, String> {
     let asked: Asked =
         serde_json::from_str(asked).map_err(|error| format!("not a compile: {error}"))?;
-    if asked.module.trim().is_empty() {
-        return Err("a Work Process unit needs a module name".to_string());
-    }
     let format = chosen(&FORMATS, asked.format.as_deref())?;
     let program = format.compile(design, &NoResources).map_err(|refusals| {
         let said: Vec<String> = refusals.iter().map(ToString::to_string).collect();
@@ -81,7 +81,7 @@ pub fn compile(design: &str, asked: &str) -> Result<String, String> {
             module: &asked.module,
             version: asked.version,
         },
-    );
+    )?;
     serde_json::to_string(&serde_json::json!({
         "cargo": generated.cargo,
         "library": generated.library,
@@ -142,5 +142,32 @@ mod tests {
         );
         let refused = compile(&broken, r#"{"design":"a.bpmn","module":"m"}"#).expect_err("no");
         assert!(refused.contains("S: leads nowhere"), "{refused}");
+    }
+
+    /// The extension checks nothing of a name: a blank one and one cargo
+    /// refuses are refused here, in the generator's words, and a name of
+    /// any other characters compiles.
+    #[test]
+    fn a_module_name_cargo_refuses_is_refused_in_words() {
+        for (module, said) in [
+            ("  ", "a Work Process unit needs a module name"),
+            ("1st", "cannot begin with a digit"),
+            ("fn", "is a Rust keyword"),
+        ] {
+            let asked = serde_json::json!({ "design": "orders.bpmn", "module": module });
+            let refused = compile(DESIGN, &asked.to_string()).expect_err("refused");
+            assert!(refused.contains(said), "{module:?}: {refused}");
+        }
+        let asked = serde_json::json!({ "design": "a \"b\"\n.bpmn", "module": "Order \"flow\"" });
+        let compiled: serde_json::Value =
+            serde_json::from_str(&compile(DESIGN, &asked.to_string()).expect("compiled"))
+                .expect("JSON");
+        assert_eq!(compiled["crate"], "order-flow");
+        assert!(
+            compiled["module"]
+                .as_str()
+                .is_some_and(|m| m.contains(r#"name = "Order \"flow\"""#)),
+            "{compiled}"
+        );
     }
 }

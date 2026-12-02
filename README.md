@@ -251,8 +251,10 @@ next, and the properties panel sets a step's name, a flow's condition in
 Xmip's expression language, the module and unit a service task calls, a
 receive task's batch, the Correlation a step takes its Message by and a
 timer's duration. What keeps the design from compiling is shown on the step
-it names. **Compile** asks for the unit's module name and writes the Work
-Process unit beside the design, in a folder of that name: its crate's
+it names. **Compile** asks for the unit's module name — a blank one, or
+one whose crate cargo refuses, is refused by `xmip-core-process` in words,
+and the extension checks nothing itself — and writes the Work Process unit
+beside the design, in a folder of its crate's name: its crate's
 `Cargo.toml` and `src/lib.rs`, built into the library a node loads through
 the module boundary, and `module.toml`, its `[[modules]]` entry for the
 cluster's `cluster.xmip`.
@@ -276,7 +278,8 @@ service, never names — forwarding to the design format,
   rest of the design byte for byte, and answered as the one text edit that
   makes it, so the webview never writes XML;
 - `xmip/processCompile` — the design compiled, the format it names or BPMN
-  2.0, into its unit's crate and module entry, or every refusal.
+  2.0, into its unit's crate and module entry, or every refusal, the module
+  name's among them.
 
 ## Building
 
