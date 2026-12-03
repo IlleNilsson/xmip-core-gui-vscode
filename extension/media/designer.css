@@ -195,6 +195,18 @@ nav .chosen > button {
   font-size: 0.85em;
 }
 
+/* A node that takes large Messages: said in words on the box, its edge
+   doubled as a second cue, never a color alone. */
+.node.large rect {
+  stroke-width: 2;
+}
+
+.node .large {
+  fill: var(--vscode-descriptionForeground);
+  font-size: 0.85em;
+  font-style: italic;
+}
+
 .edge {
   fill: none;
   stroke: var(--vscode-foreground);

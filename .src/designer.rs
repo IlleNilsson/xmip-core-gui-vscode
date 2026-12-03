@@ -367,6 +367,57 @@ mod tests {
         );
     }
 
+    /// The large Message switch reaches the designer from the runtime with
+    /// no code here: offered with its meaning where a Receive Port does not
+    /// write it, explained where a Send Port does, each route node saying
+    /// whether it takes large Messages and the graph what that means, the
+    /// one meaning throughout (ADR-0018, amendment 2026-12-03).
+    #[test]
+    fn the_large_message_switch_arrives_offered_explained_and_marked() {
+        const SWITCH: &str = "allow_large_message";
+        let Some(runtime) = built() else { return };
+        let switched = ORDERS.replace(
+            "name = \"Billing\"\n",
+            &format!("name = \"Billing\"\n{SWITCH} = true\n"),
+        );
+        let views = answer(&runtime, VIEWS, &json!({}), Some(&switched)).expect("views");
+        let of = |kind: &str| {
+            let views = views["views"].as_array().expect("views").iter();
+            views
+                .filter(|view| view["kind"] == kind)
+                .flat_map(|view| view["entries"].as_array().expect("entries"))
+                .next()
+                .unwrap_or_else(|| panic!("an entry of {kind}"))
+                .clone()
+        };
+        let named = |entry: &Value, list: &str, key: &Value| {
+            entry[list]
+                .as_array()
+                .expect(list)
+                .iter()
+                .find(|one| one["key"] == *key)
+                .cloned()
+                .unwrap_or_else(|| panic!("{key} among the {list} of {entry}"))
+        };
+
+        let offered = named(&of("receive-port"), "offered", &json!(SWITCH));
+        assert_eq!(offered["kind"], "boolean");
+        let meaning = offered["meaning"].as_str().unwrap_or_default();
+        assert!(meaning.contains("large Messages"), "{offered}");
+        let written = named(&of("send-port"), "fields", &json!([SWITCH]));
+        assert_eq!(written["meaning"], meaning);
+
+        let route = of("route");
+        let routes = &route["routes"];
+        let large = routes["nodes"].as_array().expect("nodes").iter();
+        let large = large
+            .filter(|node| node["large"] == true)
+            .map(|node| node["id"].as_str().expect("id"))
+            .collect::<Vec<_>>();
+        assert_eq!(large, ["send-port:Billing"]);
+        assert_eq!(routes["large_meaning"], meaning);
+    }
+
     #[test]
     fn a_filter_goes_to_its_structure_and_back_byte_for_byte() {
         let Some(runtime) = built() else { return };

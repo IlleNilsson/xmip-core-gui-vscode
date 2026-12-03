@@ -3,9 +3,10 @@
 // entry. Each entry's values are shown as the file writes them and edited in
 // place, and what may be set on it is offered; a Route entry is an Xmip
 // Application, drawn by routes.ts. It holds no rule: which kinds exist, where
-// an entry is, which keys an entry may take and the words or names each may
-// take, and what an edit does to the text are all xmip-lsp's, and the TOML is
-// only ever written there.
+// an entry is, which keys an entry may take, what each means — its tooltip,
+// written or offered — and the words or names each may take, and what an
+// edit does to the text are all xmip-lsp's, and the TOML is only ever
+// written there.
 
 import { button, byId, edit, host, html, tell } from "./dom.js";
 import { type Part, type Routes, filterStructureAnswered, filterTextAnswered, showRoutes } from "./routes.js";
@@ -14,6 +15,8 @@ interface Field {
   key: string[];
   value: string;
   kind: string;
+  /** What its key means, as the server says, for its tooltip. */
+  meaning?: string;
 }
 /** A key the server offers to set on an entry, and what it may take. */
 interface Offered {
@@ -169,12 +172,9 @@ function drawEntry(view: View, chosen: Entry): void {
       }
     });
     const line = html("tr");
-    const cells = [
-      html("td", field.key.join(".")),
-      html("td"),
-      html("td", field.kind, "hint"),
-      html("td"),
-    ];
+    const name = html("td", field.key.join("."));
+    name.title = field.meaning ?? "";
+    const cells = [name, html("td"), html("td", field.kind, "hint"), html("td")];
     cells[1]?.append(value);
     cells[3]?.append(
       button("Set", set),
@@ -186,12 +186,15 @@ function drawEntry(view: View, chosen: Entry): void {
   shown.append(table);
 
   // What may be set, as the server offers it: a key's kind, whether it is
-  // required, what it means, and the words or names its value may take.
+  // required, what it means — beneath the key and as its tooltip — and the
+  // words or names its value may take.
   const offered = chosen.offered ?? [];
   const keys = html("datalist");
   keys.id = "offered-keys";
   for (const one of offered) {
-    keys.append(new Option(`${one.kind}${one.required ? " · required" : ""}`, one.key));
+    const option = new Option(`${one.kind}${one.required ? " · required" : ""}`, one.key);
+    option.title = one.meaning ?? "";
+    keys.append(option);
   }
   const meaning = html("p", undefined, "hint");
   const values = html("datalist");
@@ -209,6 +212,7 @@ function drawEntry(view: View, chosen: Entry): void {
       values.append(new Option(choice, `"${choice}"`));
     }
     meaning.textContent = one?.meaning ?? "";
+    key.title = one?.meaning ?? "";
   });
   shown.append(keys, values);
   const add = button("Set", () =>
@@ -240,6 +244,7 @@ function drawElement(chosen: Entry, list: Offered): void {
   for (const inner of list.elements ?? []) {
     const value = html("input");
     value.placeholder = `${inner.key}${inner.required ? " (required)" : ""}, in TOML`;
+    value.title = inner.meaning ?? "";
     if (inner.choices.length > 0) {
       const words = html("datalist");
       words.id = `offered-${list.key}-${inner.key}`;

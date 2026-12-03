@@ -33,6 +33,8 @@ interface RouteNode {
   kind: string;
   name: string;
   target: boolean;
+  /** Whether it takes large Messages, as the server decides it. */
+  large: boolean;
   filter?: Part;
   summary?: string;
   x: number;
@@ -52,6 +54,8 @@ export interface Routes {
   problems: string[];
   operators: string[];
   kinds: string[];
+  /** What a node's `large` means: the tooltip of the mark drawn on it. */
+  large_meaning: string;
   width: number;
   height: number;
 }
@@ -154,15 +158,18 @@ function drawBar(bar: HTMLElement): void {
   bar.append(html("span", "Route", "label"), id, html("span", "to"), targets, subscribe);
 }
 
+/** A destination as a list names it, saying whether it takes large Messages. */
+function destination(target: RouteNode): string {
+  return `${words(target.kind)} ${target.name}${target.large ? " · takes large Messages" : ""}`;
+}
+
 function drawTargets(): void {
   if (targets === undefined || routes === undefined) {
     return;
   }
   const keep = targets.value;
   const reachable = routes.nodes.filter((candidate) => candidate.target);
-  targets.replaceChildren(
-    ...reachable.map((target) => new Option(`${words(target.kind)} ${target.name}`, target.id)),
-  );
+  targets.replaceChildren(...reachable.map((target) => new Option(destination(target), target.id)));
   if (reachable.some((target) => target.id === keep)) {
     targets.value = keep;
   }
@@ -220,8 +227,9 @@ function drawCanvas(): void {
 function box(drawn: RouteNode): SVGElement {
   const chosen = drawn.id === selected;
   const reachable = selected !== undefined && drawn.target;
+  const marks = `${chosen ? " selected" : ""}${reachable ? " reachable" : ""}`;
   const group = svg("g", {
-    class: `node ${drawn.kind}${chosen ? " selected" : ""}${reachable ? " reachable" : ""}`,
+    class: `node ${drawn.kind}${marks}${drawn.large ? " large" : ""}`,
     tabindex: 0,
   });
   group.append(
@@ -240,6 +248,16 @@ function box(drawn: RouteNode): SVGElement {
     const full = svg("title", {});
     full.textContent = drawn.summary;
     group.append(summary, full);
+  }
+
+  // Said on the box in words, and what it means on hover: the switch's
+  // meaning as the server gives it (ADR-0018, amendment 2026-12-03).
+  if (drawn.large) {
+    const mark = svg("text", { x: drawn.x + 10, y: drawn.y + 54, class: "large" });
+    mark.textContent = "takes large Messages";
+    const meaning = svg("title", {});
+    meaning.textContent = routes?.large_meaning ?? "";
+    group.append(mark, meaning);
   }
 
   const act = (): void => clicked(drawn);
@@ -297,8 +315,7 @@ function drawSide(): void {
   const destinations = routes.nodes.filter((candidate) => candidate.target);
   const to = html("select");
   for (const target of destinations) {
-    const label = `${words(target.kind)} ${target.name}`;
-    to.append(new Option(label, target.id, false, target.id === routed?.to));
+    to.append(new Option(destination(target), target.id, false, target.id === routed?.to));
   }
   to.addEventListener("change", () =>
     edit({ connect: { subscription: subscription.name, target: to.value } }),

@@ -184,15 +184,24 @@ set on an entry is the runtime's offer: each key its table may hold and
 does not write, with its kind, whether it is required and the words or
 names its value may take, picked from a list; a Party's identities are
 added one at a time, each its mechanism, purpose and value, and a new
-Party's `id` is minted by the runtime as it is added. A Route entry is an Xmip Application: its routes
+Party's `id` is minted by the runtime as it is added. Every key, written or
+offered, carries what it means as its tooltip, and the key being added says
+it beneath too: the runtime's words, its declaration's (`meaning`). A Route entry is an Xmip Application: its routes
 drawn — Receive Locations, Subscriptions, Work Processes, Send Port Groups
 and Send Ports, and what routes where — and a Subscription's filter edited
 as rows of property, operator, value and kind gathered in And and Or
 groups, with Not around any part, beside the filter's text, one line of
-Xmip's expression language (ADR-0066). A Receive Port entry is an
+Xmip's expression language (ADR-0066). A Receive Location, Send Port or
+Send Port Group that takes large Messages, as the runtime decides it from
+`allow_large_message` (`large`), says *takes large Messages* on its box,
+drawn with a heavier edge, the switch's meaning its tooltip
+(`large_meaning`), and a destination a Subscription may route to says so
+in the lists it is chosen from (ADR-0018, amendment 2026-12-03). A Receive Port entry is an
 Application's `[[xmip_applications.receive_ports]]`, and each Receive
 Location of an Application names its `receive_port` and states its
-`depth` (ADR-0031, amendment 2026-10-01). Prepare,
+`depth` (ADR-0031, amendment 2026-10-01); a Receive Port, a Receive
+Location and a Send Port are offered `allow_large_message`, which a
+Receive Location takes only where its Receive Port says it too. Prepare,
 Promote, Demote and Transformation list the calls to compiled units —
 `[[preparation_steps]]`, `[[promotions]]`, `[[demotions]]` and
 `[[transformations]]`, each a module, a unit and its settings — and Module

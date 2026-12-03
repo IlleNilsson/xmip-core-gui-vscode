@@ -472,6 +472,62 @@ mod tests {
     }
 
     #[test]
+    fn the_large_message_switch_is_suggested_and_explained() {
+        let Some((runtime, text, _)) = cluster() else {
+            return;
+        };
+        // Offered on the Send Port's blank line, its meaning beside it.
+        let blank = at(&text, "\n\n[[xmip_applications.subscriptions]]", 1);
+        let items = ask(&runtime, &text, COMPLETION, blank, &json!({}));
+        let switch = list(&items)
+            .iter()
+            .find(|item| item["label"] == "allow_large_message")
+            .cloned()
+            .unwrap_or_else(|| panic!("allow_large_message is offered: {items}"));
+        let documentation = switch["documentation"].as_str().unwrap_or_default();
+        assert!(documentation.contains("large Messages"), "{switch}");
+
+        let switched = text.replace(
+            "name = \"Billing\"\n\n",
+            "name = \"Billing\"\nallow_large_message = true\n\n",
+        );
+        let hover = ask(
+            &runtime,
+            &switched,
+            HOVER,
+            at(&switched, "allow_large_message = ", 2),
+            &json!({}),
+        );
+        let said = hover["contents"]["value"].as_str().unwrap_or_default();
+        assert!(said.contains("over the node's ceiling"), "{said}");
+        assert!(said.contains("refuses to start"), "{said}");
+    }
+
+    /// The large lane's two `[tuning]` keys are suggested and explained in
+    /// the words of the runtime's declaration, with no code here (ADR-0031,
+    /// amendment 2026-12-03).
+    #[test]
+    fn the_large_lanes_tuning_is_suggested_and_explained() {
+        let Some((runtime, text, _)) = cluster() else {
+            return;
+        };
+        let tuned = format!("{text}\n[tuning]\nlarge_threads = 8\n\n");
+        let items = ask(&runtime, &tuned, COMPLETION, tuned.len() - 1, &json!({}));
+        let chunks = list(&items)
+            .iter()
+            .find(|item| item["label"] == "large_chunks_per_thread")
+            .cloned()
+            .unwrap_or_else(|| panic!("large_chunks_per_thread is offered: {items}"));
+        let documentation = chunks["documentation"].as_str().unwrap_or_default();
+        assert!(documentation.contains("large Messages"), "{chunks}");
+
+        let on = at(&tuned, "large_threads = ", 2);
+        let hover = ask(&runtime, &tuned, HOVER, on, &json!({}));
+        let said = hover["contents"]["value"].as_str().unwrap_or_default();
+        assert!(said.contains("large lane"), "{said}");
+    }
+
+    #[test]
     fn the_outline_holds_each_entry_within_its_application() {
         let Some((runtime, text, _)) = cluster() else {
             return;

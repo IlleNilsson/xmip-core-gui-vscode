@@ -13,11 +13,16 @@ saying the rest: a view per
 artifact — Cluster, Node, Party, Module, Receive Port, Receive Location,
 Send Port, Send Location, Send Port Group, Prepare, Promote, Demote, Route,
 Transformation, Work Process — chosen by kind, then entry, each entry's
-values edited in place and what may be set on it offered.
+values edited in place and what may be set on it offered, every key with
+what it means as its tooltip.
 A Route is an Xmip Application held in the file: its routes drawn, and a
 Subscription's filter edited as rows of property, operator and value in And
 and Or groups, with its one line of Xmip's expression language shown as
-text (`MessageType = 'Order' and not Amount > 1000`). Prepare, Promote,
+text (`MessageType = 'Order' and not Amount > 1000`). A Receive Port, a
+Receive Location and a Send Port may say `allow_large_message = true`: a
+Location or Port that takes large Messages, those over a node's ceiling,
+says *takes large Messages* on its box in the routes, and what that means
+on hover. Prepare, Promote,
 Demote and Transformation are calls to compiled units a Module declares.
 The designer and the text editor are two views of one document.
 
