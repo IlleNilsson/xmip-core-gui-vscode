@@ -343,8 +343,32 @@ SKIPPED. Run with `update`, the same job first raises every package to its
 latest release, a major included, sets `engines.vscode` to the
 `@types/vscode` it installed, writes the lock anew, and hands back
 `package.json` and `package-lock.json` as the run's `extension-packages`
-artifact to land; it never pushes. Then point the `xmip.server.path` setting at
-`target/debug/xmip-lsp` and install the VSIX (`code --install-extension`).
+artifact to land; it never pushes.
+
+To edit `cluster.xmip` with it, build the runtime and the server, then the
+extension, and install it, from the estate's root:
+
+```powershell
+cargo build --manifest-path module/core/operation/operate/Cargo.toml
+cargo build --manifest-path module/core/operation/gui/vscode/Cargo.toml
+Build-XmipService -Extension VsCode
+code --install-extension .local-work/package/vscode/xmip-0.1.0.vsix
+```
+
+Then name both in your VS Code settings, as full paths, `<estate>` the full
+path of your clone; the extension looks for no runtime of its own:
+
+```json
+{
+  "xmip.server.path": "<estate>/target/debug/xmip-lsp.exe",
+  "xmip.runtime.library": "<estate>/target/debug/xmip_core_operate.dll"
+}
+```
+
+On Linux the library is `libxmip_core_operate.so` and the server
+`xmip-lsp`, on macOS `libxmip_core_operate.dylib`; both are in
+`CARGO_TARGET_DIR` where that is set. Left out, every validation says where
+to point it.
 
 ## Shared governance
 
