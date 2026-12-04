@@ -350,7 +350,7 @@ artifact to land; it never pushes. Then point the `xmip.server.path` setting at
 
 Licensing is explicit in [LICENSE](LICENSE). Contribution, security, support,
 issue and pull-request defaults are inherited from
-[IlleNilsson/.github](https://github.com/IlleNilsson/.github) when they are
+[xmip-io/.github](https://github.com/xmip-io/.github) when they are
 not overridden locally. The included workflow is manual-only and verifies the
-Rust half through `IlleNilsson/.github@v1` and the TypeScript half with
+Rust half through `xmip-io/.github@v1` and the TypeScript half with
 `npm ci`, compile and test (ADR-0052 clause 6).

@@ -53,4 +53,4 @@ required, at the runtime's library — the full path of
 Nothing is fetched at run time: everything the extension uses is in its
 package.
 
-Source and license: https://github.com/IlleNilsson/xmip-core-gui-vscode
+Source and license: https://github.com/xmip-io/xmip-core-gui-vscode
