@@ -112,8 +112,9 @@ over `cluster.xmip`:
   (`depth`, `failover`, `on_failure`, …), the role
   words a node's `roles` takes, `true` or `false`; in a `filter`, the
   properties the file's filters compare and the operators a filter row
-  offers; in `[tuning]`, the runtime's tuning keys; a Location's contract
-  and settings as below.
+  offers; in `[tuning]`, the runtime's tuning keys, each with its meaning,
+  the pressure's `pressure_window` and `exhausted_share` among them
+  (ADR-0076 clause 2); a Location's contract and settings as below.
 - **Lookups**: F12 on a reference goes to what it names; Shift+F12 on a
   name or a reference lists every place that names it; hover on a key says
   its kind, whether it is required, its words and what it names, on a

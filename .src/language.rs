@@ -527,6 +527,34 @@ mod tests {
         assert!(said.contains("large lane"), "{said}");
     }
 
+    /// The pressure's two `[tuning]` keys are suggested, explained and
+    /// checked in the words of the runtime's declaration, with no code here
+    /// (ADR-0076 clause 2).
+    #[test]
+    fn the_pressure_tuning_is_suggested_explained_and_checked() {
+        let Some((runtime, text, _)) = cluster() else {
+            return;
+        };
+        let tuned = format!("{text}\n[tuning]\npressure_window = \"2m\"\n\n");
+        let items = ask(&runtime, &tuned, COMPLETION, tuned.len() - 1, &json!({}));
+        let share = list(&items)
+            .iter()
+            .find(|item| item["label"] == "exhausted_share")
+            .cloned()
+            .unwrap_or_else(|| panic!("exhausted_share is offered: {items}"));
+        let documentation = share["documentation"].as_str().unwrap_or_default();
+        assert!(documentation.contains("Exhausted"), "{share}");
+
+        let on = at(&tuned, "pressure_window = ", 2);
+        let hover = ask(&runtime, &tuned, HOVER, on, &json!({}));
+        let said = hover["contents"]["value"].as_str().unwrap_or_default();
+        assert!(said.contains("Stressed"), "{said}");
+
+        let over = format!("{text}\n[tuning]\nexhausted_share = 101\n");
+        let report = runtime.validate(&over).expect("calls").report;
+        assert!(report.contains("exhausted_share"), "{report}");
+    }
+
     #[test]
     fn the_outline_holds_each_entry_within_its_application() {
         let Some((runtime, text, _)) = cluster() else {
